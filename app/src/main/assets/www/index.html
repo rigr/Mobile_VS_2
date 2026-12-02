@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Logic VS Web v6.8 · MIDI Projekt / GM-Samples</title>
+<title>VS CONTROL DAW v6.9 · MIDI Projekt / GM-Samples</title>
 <style>
 :root{color-scheme:dark;--bg:#0d0f14;--p1:#151821;--p2:#1c2029;--ln:#2a2f3b;--tx:#e8ebf2;--mu:#8a92a6;--ac:#7c9cff;--rec:#ff4d6a;--gr:#3ddc97}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
@@ -141,7 +141,7 @@ body.compact header:hover{max-height:34vh}
 #sfst{font-size:10px;color:var(--mu);align-self:center;white-space:nowrap;margin-left:4px}
 </style></head><body>
 <header>
- <div class="logo">Logic <b>VS</b> Web <span style="font-size:9px;color:var(--mu);font-weight:400">v6.8 · MIDI Projekt / GM-Samples</span></div>
+ <div class="logo">VS <b>CONTROL</b> DAW <span style="font-size:9px;color:var(--mu);font-weight:400">v6.9 · MIDI Projekt / GM-Samples</span></div>
  <button id="btnHelp" title="Hilfe / README (F1)" aria-label="Hilfe">?</button>
  <div class="grp">
   <button class="tb" id="home" title="Anfang">⏮</button>
@@ -286,10 +286,10 @@ body.compact header:hover{max-height:34vh}
 
  </div>
 </section>
-<div id="msg">v6.5 · MIDI-Ausgang wählbar (intern oder jedes erkannte MIDI-Out), GM-Programmwahl pro Spur, Controller/Velocity-Lane. Standard bleibt der interne Web-Synth. Piano Roll: Zeitleisten-Zoom, Pitch-Zoom und verbesserte Navigation. V-Tracks per SysEx, Patchbay In/Track, Clip-Trim + Crossfade, EZ-Routing. Kanten der Clips = Trim, Fade-Zonen an den Enden.</div>
+<div id="msg">v6.9 · MIDI-Ausgang wählbar (intern oder jedes erkannte MIDI-Out), GM-Programmwahl pro Spur, Controller/Velocity-Lane. Standard bleibt der interne Web-Synth. Piano Roll: Zeitleisten-Zoom, Pitch-Zoom und verbesserte Navigation. V-Tracks per SysEx, Patchbay In/Track, Clip-Trim + Crossfade, EZ-Routing. Kanten der Clips = Trim, Fade-Zonen an den Enden.</div>
 <div id="hpBack"></div>
 <aside id="help" role="dialog" aria-label="Hilfe" aria-hidden="true">
- <div class="hh"><b>Hilfe · README</b><span>Logic VS Web v6.6 · schließen: Esc, F1 oder ✕</span><button id="hpClose" title="Schließen">✕</button></div>
+ <div class="hh"><b>Hilfe · README</b><span>VS CONTROL DAW v6.9 · schließen: Esc, F1 oder ✕</span><button id="hpClose" title="Schließen">✕</button></div>
  <div class="hb">
 
 <details open><summary>Schnellstart</summary><div>
@@ -463,7 +463,7 @@ body.compact header:hover{max-height:34vh}
 
 <script>
 // Android USB-MIDI bridge: Web MIDI compatible facade backed by the native Android MidiManager.
-// Injected so Logic VS Web can drive USB-MIDI devices (e.g. Roland VS-1680) via the phone.
+// Injected so VS CONTROL DAW can drive USB-MIDI devices (e.g. Roland VS-1680) via the phone.
 (function(){
  const api='/api', inputs=new Map(), outputs=new Map(); let stateKey='', pollTimer=null, access;
  const hex=a=>Array.from(a).map(x=>(Number(x)&255).toString(16).padStart(2,'0')).join(' ');
