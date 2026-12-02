@@ -30,7 +30,7 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 3)
         startBridge()
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(24, 24, 24, 24) }
-        root.addView(TextView(this).apply { text = "LOGIC VS BRIDGE"; textSize = 24f; gravity = Gravity.CENTER; setPadding(0, 4, 0, 12) })
+        root.addView(TextView(this).apply { text = "VS_CONTROL_DAW"; textSize = 24f; gravity = Gravity.CENTER; setPadding(0, 4, 0, 12) })
         statusView = TextView(this).apply { textSize = 16f; gravity = Gravity.CENTER; setPadding(0, 8, 0, 8) }; root.addView(statusView)
         qrView = ImageView(this).apply { adjustViewBounds = true; scaleType = ImageView.ScaleType.FIT_CENTER }
         root.addView(qrView, LinearLayout.LayoutParams(280, 280))
@@ -44,7 +44,15 @@ class MainActivity : Activity() {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         row.addView(Button(this).apply { text = "Display dimmen"; setOnClickListener { toggleDim() } })
         row.addView(Button(this).apply { text = "Dienst neu starten"; setOnClickListener { stopService(Intent(this@MainActivity, BridgeService::class.java)); startBridge() } })
-        root.addView(row)
+        row.addView(Button(this).apply {
+        text = "Beenden"
+        setOnClickListener {
+        stopService(Intent(this@MainActivity, BridgeService::class.java))
+        finishAffinity()
+        if (Build.VERSION.SDK_INT >= 21) finishAndRemoveTask()
+    }
+})
+root.addView(row)
         root.addView(TextView(this).apply { text = "Ohne SIM und ohne Internet nutzbar. Smartphone und Bediengerät müssen im selben WLAN sein."; textSize = 12f; gravity = Gravity.CENTER; setPadding(8, 18, 8, 0) })
         setContentView(root)
         window.decorView.post(refresh)
