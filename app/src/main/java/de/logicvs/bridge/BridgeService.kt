@@ -86,8 +86,8 @@ class BridgeService : Service() {
     } catch (_: Exception) { false }
 
     private fun closeDevice(id: Int) { sendPorts.keys.filter { it.startsWith("$id:") }.forEach { try { sendPorts.remove(it)?.close() } catch (_: Exception) {} }; receiveDevices.keys.filter { it.startsWith("$id:") }.forEach { try { receiveDevices.remove(it)?.close() } catch (_: Exception) {} }; try { opened.remove(id)?.close() } catch (_: Exception) {} }
-    private fun createChannel() { if (Build.VERSION.SDK_INT >= 26) { val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager; nm.createNotificationChannel(NotificationChannel("logicvs", "Logic VS Bridge", NotificationManager.IMPORTANCE_LOW)) } }
-    private fun notification(msg: String): Notification = NotificationCompat.Builder(this, "logicvs").setContentTitle("Logic VS Bridge").setContentText(msg).setSmallIcon(android.R.drawable.stat_sys_data_bluetooth).setOngoing(true).build()
+    private fun createChannel() { if (Build.VERSION.SDK_INT >= 26) { val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager; nm.createNotificationChannel(NotificationChannel("VS_CONTROL_DAW", NotificationManager.IMPORTANCE_LOW)) } }
+    private fun notification(msg: String): Notification = NotificationCompat.Builder(this, "logicvs").setContentTitle("VS_CONTROL_DAW").setContentText(msg).setSmallIcon(android.R.drawable.stat_sys_data_bluetooth).setOngoing(true).build()
     private fun updateNotification() { (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).notify(7, notification("${localUrl()} · ${BridgeState.status.get()}")) }
     fun localUrl(): String = "http://${localIp()}:8080"
     private fun localIp(): String = try { NetworkInterface.getNetworkInterfaces().toList().flatMap { it.inetAddresses.toList() }.first { !it.isLoopbackAddress && it is Inet4Address }.hostAddress ?: "127.0.0.1" } catch (_: Exception) { "127.0.0.1" }
