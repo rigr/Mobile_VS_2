@@ -461,25 +461,96 @@ body.compact header:hover{max-height:34vh}
 
 <div id="stdBanner"><span id="stdMsg"></span><button id="stdBtn"></button><button id="stdX" title="Schließen">✕</button></div>
 
+
+
 <script>
-// Android USB-MIDI bridge: Web MIDI compatible facade backed by the native Android MidiManager.
-// Injected so VS CONTROL DAW can drive USB-MIDI devices (e.g. Roland VS-1680) via the phone.
+// Android USB-MIDI bridge + lokale Web-MIDI-Ports.
+// Zeigt ALLE Ports: zuerst die Remote-Ports (USB-MIDI am Android-Server), danach die lokalen Ports
+// dieses Browsers/Geräts (Tablet, PC, ...). Web-MIDI-kompatible Fassade für VS CONTROL DAW.
 (function(){
- const api='/api', inputs=new Map(), outputs=new Map(); let stateKey='', pollTimer=null, access;
+ const api='/api',REMOTE='[Remote] ',LOCAL='[Lokal] ';
+ // Original-Web-MIDI VOR dem Überschreiben sichern (nur in sicherem Kontext vorhanden: https oder localhost)
+ const nativeReq=(typeof navigator.requestMIDIAccess==='function')?navigator.requestMIDIAccess.bind(navigator):null;
+ const rIn=new Map(),rOut=new Map(),lIn=new Map(),lOut=new Map(),allIn=new Map(),allOut=new Map();
+ let stateKey='',pollTimer=null,access=null,localAcc=null,remoteOk=false;
  const hex=a=>Array.from(a).map(x=>(Number(x)&255).toString(16).padStart(2,'0')).join(' ');
  const unhex=s=>(s.match(/[0-9a-f]{2}/gi)||[]).map(x=>parseInt(x,16));
  async function post(path,obj){const r=await fetch(api+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});return r.json()}
- class AndroidMIDIOutput {constructor(id,name,device,port){this.id=id;this.name=name;this.manufacturer='Android USB MIDI';this.version='';this.state='connected';this.connection='open';this.device=device;this.port=port}
+
+ // ---- Remote-Ports (Android MidiManager über HTTP) ----
+ class AndroidMIDIOutput{constructor(id,name,device,port){this.id=id;this.name=name;this.manufacturer='Android USB MIDI';this.version='';this.type='output';this.state='connected';this.connection='open';this.device=device;this.port=port}
   send(data,timestamp){const bytes=Array.from(data);const delay=timestamp&&timestamp>performance.now()?timestamp-performance.now():0;const run=()=>post('/midi/send',{id:this.device,port:this.port,hex:hex(bytes)}).then(x=>{if(!x.ok)console.warn('MIDI send failed',this.id)}).catch(console.error);if(delay>1)setTimeout(run,delay);else run()}
   clear(){}}
- class AndroidMIDIInput {constructor(id,name,device,port){this.id=id;this.name=name;this.manufacturer='Android USB MIDI';this.version='';this.state='connected';this.connection='open';this.onmidimessage=null;this.device=device;this.port=port}}
+ class AndroidMIDIInput{constructor(id,name,device,port){this.id=id;this.name=name;this.manufacturer='Android USB MIDI';this.version='';this.type='input';this.state='connected';this.connection='open';this.onmidimessage=null;this.device=device;this.port=port}}
+
+ // ---- Lokale Ports (Wrapper um die echten Web-MIDI-Ports, mit anderem Namen) ----
+ class LocalOut{constructor(p){this._p=p;this.id='loc-'+p.id;this.name=LOCAL+p.name;this.manufacturer=p.manufacturer||'';this.version=p.version||'';this.type='output'}
+  get state(){return this._p.state}get connection(){return this._p.connection}
+  send(d,t){return this._p.send(d,t)}clear(){try{this._p.clear&&this._p.clear()}catch(e){}}}
+ class LocalIn{constructor(p){this._p=p;this._h=null;this.id='loc-'+p.id;this.name=LOCAL+p.name;this.manufacturer=p.manufacturer||'';this.version=p.version||'';this.type='input'}
+  get state(){return this._p.state}get connection(){return this._p.connection}
+  get onmidimessage(){return this._h}
+  set onmidimessage(f){this._h=f;this._p.onmidimessage=typeof f==='function'?(e=>f({data:e.data,timeStamp:e.timeStamp,target:this})):null}}
+
  const mapLike=m=>({get:id=>m.get(id),has:id=>m.has(id),forEach:f=>m.forEach((v,k)=>f(v,k,m)),entries:()=>m.entries(),keys:()=>m.keys(),values:()=>m.values(),get size(){return m.size},[Symbol.iterator]:()=>m[Symbol.iterator]()});
- async function refresh(){try{const s=await (await fetch(api+'/status',{cache:'no-store'})).json();const key=JSON.stringify(s.devices||[]);if(key!==stateKey){stateKey=key;inputs.clear();outputs.clear();(s.devices||[]).forEach(d=>{for(let p=0;p<d.outputs;p++){const id=`and-${d.id}-in-${p}`;inputs.set(id,new AndroidMIDIInput(id,`${d.name} · MIDI In ${p+1}`,d.id,p))}for(let p=0;p<d.inputs;p++){const id=`and-${d.id}-out-${p}`;outputs.set(id,new AndroidMIDIOutput(id,`${d.name} · MIDI Out ${p+1}`,d.id,p))}});if(access&&access.onstatechange)access.onstatechange({port:null})}
-  const r=await fetch(api+'/midi/poll',{cache:'no-store'});const q=await r.json();(q.messages||[]).forEach(line=>{const k=line.indexOf('|');if(k<0)return;const [dev,port]=line.slice(0,k).split(':').map(Number);const id=`and-${dev}-in-${port}`,input=inputs.get(id);if(input&&typeof input.onmidimessage==='function'){const data=unhex(line.slice(k+1));input.onmidimessage({data:new Uint8Array(data),timeStamp:performance.now(),target:input})}})
- }catch(e){console.warn('Android MIDI bridge',e)}}
- Object.defineProperty(navigator,'requestMIDIAccess',{configurable:true,value:async function(options){const s=await (await fetch(api+'/status')).json();(s.devices||[]).forEach(d=>{for(let p=0;p<d.outputs;p++){const id=`and-${d.id}-in-${p}`;inputs.set(id,new AndroidMIDIInput(id,`${d.name} · MIDI In ${p+1}`,d.id,p))}for(let p=0;p<d.inputs;p++){const id=`and-${d.id}-out-${p}`;outputs.set(id,new AndroidMIDIOutput(id,`${d.name} · MIDI Out ${p+1}`,d.id,p))}});access={sysexEnabled:!!(options&&options.sysex),inputs:mapLike(inputs),outputs:mapLike(outputs),onstatechange:null};if(!pollTimer)pollTimer=setInterval(refresh,35);return access}});
+ const prune=(m,keep)=>[...m.keys()].forEach(k=>{if(!keep.has(k))m.delete(k)});
+ const fire=()=>{if(access&&typeof access.onstatechange==='function')access.onstatechange({port:null})};
+
+ // Reihenfolge: erst Remote, dann Lokal (Map behält die Einfügereihenfolge)
+ function rebuild(){
+  allIn.clear();allOut.clear();
+  rIn.forEach((v,k)=>allIn.set(k,v));lIn.forEach((v,k)=>allIn.set(k,v));
+  rOut.forEach((v,k)=>allOut.set(k,v));lOut.forEach((v,k)=>allOut.set(k,v));
+ }
+ function syncRemote(s){
+  const wi=new Set(),wo=new Set();
+  (s.devices||[]).forEach(d=>{
+   for(let p=0;p<d.outputs;p++){const id=`and-${d.id}-in-${p}`;wi.add(id);if(!rIn.has(id))rIn.set(id,new AndroidMIDIInput(id,`${REMOTE}${d.name} · MIDI In ${p+1}`,d.id,p))}
+   for(let p=0;p<d.inputs;p++){const id=`and-${d.id}-out-${p}`;wo.add(id);if(!rOut.has(id))rOut.set(id,new AndroidMIDIOutput(id,`${REMOTE}${d.name} · MIDI Out ${p+1}`,d.id,p))}
+  });
+  prune(rIn,wi);prune(rOut,wo);
+ }
+ function syncLocal(){
+  if(!localAcc)return;
+  const wi=new Set(),wo=new Set();
+  localAcc.inputs.forEach(p=>{const id='loc-'+p.id;wi.add(id);if(!lIn.has(id))lIn.set(id,new LocalIn(p))});
+  localAcc.outputs.forEach(p=>{const id='loc-'+p.id;wo.add(id);if(!lOut.has(id))lOut.set(id,new LocalOut(p))});
+  prune(lIn,wi);prune(lOut,wo);
+ }
+
+ async function refresh(){
+  try{
+   const s=await (await fetch(api+'/status',{cache:'no-store'})).json();
+   const key=JSON.stringify(s.devices||[]);
+   if(key!==stateKey){stateKey=key;syncRemote(s);rebuild();fire()}
+   const r=await fetch(api+'/midi/poll',{cache:'no-store'});const q=await r.json();
+   (q.messages||[]).forEach(line=>{const k=line.indexOf('|');if(k<0)return;const [dev,port]=line.slice(0,k).split(':').map(Number);const input=rIn.get(`and-${dev}-in-${port}`);
+    if(input&&typeof input.onmidimessage==='function'){const data=unhex(line.slice(k+1));input.onmidimessage({data:new Uint8Array(data),timeStamp:performance.now(),target:input})}});
+  }catch(e){console.warn('Android MIDI bridge',e)}
+ }
+
+ Object.defineProperty(navigator,'requestMIDIAccess',{configurable:true,value:async function(options){
+  const sysex=!!(options&&options.sysex);
+  // 1) lokale Ports des Browsers (falls verfügbar und erlaubt)
+  if(nativeReq&&!localAcc){
+   try{localAcc=await nativeReq(options)}
+   catch(e){try{localAcc=sysex?await nativeReq():null}catch(e2){localAcc=null;console.warn('Lokales Web MIDI nicht verfügbar:',e2&&e2.message)}}
+   if(localAcc)localAcc.onstatechange=()=>{syncLocal();rebuild();fire()};
+  }
+  syncLocal();
+  // 2) Remote-Ports vom Android-Server (falls erreichbar)
+  try{const s=await (await fetch(api+'/status')).json();stateKey=JSON.stringify(s.devices||[]);syncRemote(s);remoteOk=true}
+  catch(e){remoteOk=false;console.warn('Android-Bridge nicht erreichbar:',e&&e.message)}
+  if(!localAcc&&!remoteOk)throw new Error('Weder lokales Web MIDI noch Android-Bridge verfügbar');
+  rebuild();
+  access={sysexEnabled:sysex||!!(localAcc&&localAcc.sysexEnabled),inputs:mapLike(allIn),outputs:mapLike(allOut),onstatechange:null};
+  if(remoteOk&&!pollTimer)pollTimer=setInterval(refresh,35);
+  return access;
+ }});
 })();
 </script>
+
+
 
 <script>
 const $=s=>document.querySelector(s),NM=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
