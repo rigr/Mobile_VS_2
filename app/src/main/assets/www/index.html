@@ -123,7 +123,7 @@ body.compact header:hover{max-height:34vh}
 .phd b{color:var(--tx);letter-spacing:.3px}
 .pcol{margin-left:6px;padding:0 8px;font-size:10px;line-height:16px;background:transparent}
 .rh .pcol{margin:0}
-#mixHead .pcol{margin-left:auto}
+.phd .pcol{margin:0}
 #ctlPane{height:100px;min-height:52px}
 #ctlPane #ctl{flex:1;height:auto;min-height:0;max-height:none}
 #mixPane{min-height:30px}
@@ -139,6 +139,14 @@ body.compact header:hover{max-height:34vh}
 #stdBanner{position:fixed;left:50%;transform:translateX(-50%);bottom:42px;z-index:9000;background:var(--p2);border:1px solid var(--ac);border-radius:8px;padding:8px 12px;box-shadow:0 4px 18px rgba(0,0,0,.5);display:none;gap:8px;align-items:center;font-size:12px;max-width:94vw;flex-wrap:wrap}
 #stdBanner.show{display:flex}
 #sfst{font-size:10px;color:var(--mu);align-self:center;white-space:nowrap;margin-left:4px}
+/* v6.10 */
+#rul{top:0;z-index:3}
+#ac{flex:none}
+#msg{user-select:text;-webkit-user-select:text;cursor:text}
+#help kbd{word-break:break-all}
+#portsTxt{width:100%;height:170px;resize:vertical;background:#06080b;color:var(--gr);border:1px solid var(--ln);border-radius:5px;font:11px/1.4 ui-monospace,Consolas,monospace;padding:6px;user-select:text;-webkit-user-select:text;white-space:pre;overflow:auto}
+#remoteUrl{width:min(300px,60vw);background:#06080b;color:var(--tx);border:1px solid var(--ln);border-radius:4px;padding:3px 6px;font:12px ui-monospace,monospace}
+
 </style></head><body>
 <header>
  <div class="logo">VS <b>CONTROL</b> DAW <span style="font-size:9px;color:var(--mu);font-weight:400">v6.9 · MIDI Projekt / GM-Samples</span></div>
@@ -159,6 +167,7 @@ body.compact header:hover{max-height:34vh}
   <span class="lcd" id="rv" style="font-size:11px;min-width:34px;cursor:pointer">5.1</span>
   <label>Takte</label>
   <select id="len"><option value="1">1</option><option value="2">2</option><option value="4" selected>4</option><option value="8">8</option><option value="16">16</option><option value="32">32</option><option value="64">64</option><option value="128">128</option><option value="256">256</option><option value="512">512</option></select>
+  <label>Taktart</label><select id="tsn" title="Taktart: Zähler (Schläge pro Takt)"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option></select><span style="color:var(--mu)">/</span><select id="tsd" title="Taktart: Nenner (Notenwert eines Schlags)"><option value="2">2</option><option value="4" selected>4</option><option value="8">8</option><option value="16">16</option></select>
  </div>
  <div class="grp"><div class="lcd" id="pos">1.1.1</div><label>BPM</label><input type="number" id="bpm" value="120" min="40" max="240"></div>
  <div class="grp">
@@ -178,6 +187,7 @@ body.compact header:hover{max-height:34vh}
   <button id="imp" title="Audio- oder MIDI-Datei (.mid) importieren – pro MIDI-Kanal eine neue Spur">⤒ Import</button><button id="arec">🎙 Rec</button>
   <button id="fOpen" title="MIDI-Datei als Projekt öffnen (ersetzt das aktuelle Projekt) · Strg+O">📂 Öffnen</button><button id="fSave" title="Speichern · Strg+S">💾 Speichern</button><button id="fSaveAs" title="Unter neuem Namen speichern · Strg+Umschalt+S">Speichern unter…</button><span id="fname" title="Aktuelle Datei (● = ungespeicherte Änderungen)"></span><input type="file" id="fopen" accept=".mid,.midi,.kar" hidden>
   <button id="btnPb">Patchbay</button>
+  <button id="btnPorts" title="MIDI-Ports als Text anzeigen/kopieren, Remote-Adresse einstellen">Ports</button>
   <button id="btnEz">EZ Routing</button>
   <button id="btnFx">FX</button>
   <button id="btnVsMon">VS-Mon</button>
@@ -219,7 +229,7 @@ body.compact header:hover{max-height:34vh}
  </section>
 <div id="szRC" class="psz" title="Ziehen: Höhe Piano Roll / Controller ändern"></div>
 <section id="ctlPane" class="pane" data-pane="ctl">
- <div id="ctlHead" class="phd"><b class="ptog">Controller / Velocity</b><select id="ctlMode"><option value="vel">Velocity</option><option value="1">CC1 · Modulation</option><option value="7">CC7 · Lautstärke</option><option value="10">CC10 · Panorama</option><option value="11">CC11 · Expression</option><option value="64">CC64 · Sustain</option></select><span id="ctlHint">Notenbalken ziehen: Velocity ändern</span><button class="pcol ptog" title="Controller/Velocity ein-/ausklappen">▲</button></div>
+ <div id="ctlHead" class="phd"><button class="pcol ptog" title="Controller/Velocity ein-/ausklappen">▲</button><b class="ptog">Controller / Velocity</b><select id="ctlMode"><option value="vel">Velocity</option><option value="1">CC1 · Modulation</option><option value="7">CC7 · Lautstärke</option><option value="10">CC10 · Panorama</option><option value="11">CC11 · Expression</option><option value="64">CC64 · Sustain</option></select><span id="ctlHint">Notenbalken ziehen: Velocity ändern</span></div>
  <canvas id="ctl" height="64" aria-label="Velocity- und MIDI-Controller-Spur"></canvas>
 </section>
 
@@ -240,6 +250,15 @@ body.compact header:hover{max-height:34vh}
    <div id="pbTr"></div>
   </div>
  </div>
+</section>
+
+<section id="panelPorts" class="panel">
+ <h3>MIDI-Ports (Text zum Markieren und Kopieren)</h3>
+ <textarea id="portsTxt" readonly spellcheck="false" wrap="off"></textarea>
+ <div class="fxrow"><button id="portsCopy">📋 Alles kopieren</button><span style="color:var(--mu);font-size:10px">Remote-Ports stehen oben, lokale darunter. ► = gewählt, ◆ = Roland VS</span></div>
+ <div class="fxrow"><label>Remote-Adresse (Android-Server)</label><input id="remoteUrl" type="text" placeholder="http://192.168.1.50:8080" spellcheck="false" autocomplete="off"><button id="remoteSet">Verbinden</button></div>
+ <div id="remoteSt" style="color:var(--mu);font-size:10px;margin-top:2px"></div>
+ <p style="margin:4px 0 0;color:var(--mu);font-size:10px">Leer lassen, wenn die Seite direkt vom Telefon geladen wurde. Bei lokal gespeicherter Seite hier die Adresse des Telefons samt Port eintragen.</p>
 </section>
 
 <section id="panelEz" class="panel">
@@ -265,7 +284,7 @@ body.compact header:hover{max-height:34vh}
 
 <div id="szCM" class="psz" title="Ziehen: Höhe Controller / VS Mixer ändern"></div>
 <section id="mixPane" class="pane" data-pane="mix">
- <div id="mixHead" class="phd"><b class="ptog">VS MIXER</b><button class="pcol ptog" title="VS Mixer ein-/ausklappen">▲</button></div>
+ <div id="mixHead" class="phd"><button class="pcol ptog" title="VS Mixer ein-/ausklappen">▲</button><b class="ptog">VS MIXER</b></div>
  <div id="mixBody">
 <section id="vs" style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding:3px 8px;border-top:1px solid var(--ln);background:var(--p1)">
  <b>VS SysEx</b>
@@ -311,7 +330,8 @@ body.compact header:hover{max-height:34vh}
 <tr><td>▶ Play</td><td>startet die Wiedergabe (auch <kbd>Leertaste</kbd>).</td></tr>
 <tr><td>● Rec</td><td>Aufnahme auf armierten Spuren (siehe „Aufnahme“).</td></tr>
 <tr><td>⟲ Zyklus</td><td>schaltet den Loop-Bereich ein. <kbd>L</kbd> / <kbd>R</kbd> setzen die Locatoren an die aktuelle Position, ein Klick auf die Anzeigen daneben springt dorthin.</td></tr>
-<tr><td>Takte</td><td>Gesamtlänge der Sequenz (1 bis 512 Takte, 4/4). Eine Änderung hier stoppt die Wiedergabe und setzt die Locatoren zurück.</td></tr>
+<tr><td>Takte</td><td>Gesamtlänge der Sequenz in Takten (1 bis 512) der gewählten Taktart. Eine Änderung hier stoppt die Wiedergabe und setzt die Locatoren zurück.</td></tr>
+<tr><td>Taktart</td><td>Zähler 1–16 und Nenner 2, 4, 8 oder 16, z. B. 3/4, 6/8 oder 7/8. Sie gilt für das ganze Stück. Beim Wechsel bleiben alle Noten an ihrer Position (gemessen in Vierteln), nur die Taktstriche wandern. Die Anzahl der Takte wird so angepasst, dass alle Noten noch drin sind. Wiedergabe stoppt, Locatoren werden zurückgesetzt. „⏪ / ⏩“ springen um einen Takt. Beim Öffnen einer MIDI-Datei wird deren erste Taktart übernommen, beim Speichern wird sie mitgeschrieben. Beim Importieren (Spuren hinzufügen) bleibt die Taktart des Projekts.</td></tr>
 <tr><td>BPM</td><td>Tempo 40–240.</td></tr>
 <tr><td>Lineal</td><td>Klick oder Ziehen im Takt-Lineal über dem Arrangement setzt die Abspielposition.</td></tr>
 </table>
@@ -432,6 +452,21 @@ body.compact header:hover{max-height:34vh}
 </ul>
 </div></details>
 
+<details><summary>MIDI am Telefon (Remote) und am eigenen Gerät (Lokal)</summary><div>
+<p>Die Listen <b>MIDI In</b>, <b>MIDI-Out</b> und <b>Roland VS</b> zeigen alle verfügbaren Ports: zuerst die <b>[Remote]</b>-Ports (USB-MIDI am Android-Telefon, das als Server arbeitet), darunter die <b>[Lokal]</b>-Ports des Geräts, auf dem der Browser läuft (Tablet, PC, …). Der Button <kbd>Ports</kbd> öffnet die Liste als Text, den du markieren und mit <kbd>Alles kopieren</kbd> weiterverwenden kannst.</p>
+<h4>Lokale MIDI-Geräte auch ohne https verwenden</h4>
+<p>Chrome-basierte Browser (Chrome, Edge, Brave) stellen Web MIDI sonst nur über https oder localhost bereit. Öffnest du die Seite über <kbd>http://Telefon-IP:Port</kbd>, fehlen dann die lokalen Ports. Mit einem Flag funktioniert es auch ohne https:</p>
+<ol>
+<li>In die Adresszeile <kbd>brave://flags/#unsafely-treat-insecure-origin-as-secure</kbd> eingeben (Chrome: <kbd>chrome://flags/#unsafely-treat-insecure-origin-as-secure</kbd>, Edge: <kbd>edge://flags/#unsafely-treat-insecure-origin-as-secure</kbd>).</li>
+<li>Im Feld darunter die Adresse deines Telefons samt Port eintragen, z. B. <kbd>http://192.168.1.50:8080</kbd>. Ohne Pfad und ohne Schrägstrich am Ende. Mehrere Adressen mit Komma trennen.</li>
+<li>Das Flag daneben auf <b>Aktiviert</b> stellen.</li>
+<li>Unten auf <b>Neu starten</b> klicken (der Browser muss ganz neu starten) und die Seite über genau diese Adresse öffnen.</li>
+<li>Den MIDI-Zugriff erlauben, wenn der Browser fragt (bei Bedarf unter <kbd>brave://settings/content/midiDevices</kbd> freigeben).</li>
+</ol>
+<h4>Seite lokal speichern und öffnen</h4>
+<p>Du kannst die Seite mit „Speichern unter …“ als HTML-Datei sichern und per Doppelklick öffnen. Chrome-basierte Browser behandeln lokale Dateien als sicher, deshalb sind die <b>[Lokal]</b>-Ports dann ohne Flag und ohne Server verfügbar. Für die <b>[Remote]</b>-Ports des Telefons öffnest du das Panel <kbd>Ports</kbd>, trägst unter „Remote-Adresse“ die Adresse des Telefons samt Port ein (z. B. <kbd>http://192.168.1.50:8080</kbd>) und klickst <kbd>Verbinden</kbd>. Die Adresse wird gemerkt. Voraussetzung: Der Server in der Android-App erlaubt Zugriffe von einer anderen Herkunft (Header <kbd>Access-Control-Allow-Origin</kbd>). Ist das nicht der Fall, bleibt die Remote-Liste leer, und du öffnest die Seite stattdessen direkt vom Telefon (mit dem Flag von oben).</p>
+</div></details>
+
 <details><summary>Tastaturkürzel</summary><div>
 <table>
 <tr><td><kbd>Leertaste</kbd></td><td>Play / Stop</td></tr>
@@ -448,7 +483,7 @@ body.compact header:hover{max-height:34vh}
 
 <details><summary>Grenzen und Tipps</summary><div>
 <ul>
-<li>Raster: 1/16, Taktart fest 4/4, ein Tempo für das ganze Stück. Die Länge ist frei zwischen 1 und 512 Takten.</li>
+<li>Raster: 1/16, eine Taktart und ein Tempo für das ganze Stück (keine Wechsel mitten im Stück). Die Länge ist frei zwischen 1 und 512 Takten.</li>
 <li>Maximale Länge: 512 Takte. Beim Einfügen über das Ende hinaus werden Noten verworfen (Hinweis in der Statuszeile).</li>
 <li>Rückgängig und Zwischenablage gelten nur für die laufende Sitzung. Exportiere zwischendurch als MIDI.</li>
 <li>Bei Audio- und Web-MIDI-Problemen: Seite per Klick „aufwecken“ (Browser starten Audio erst nach einer Benutzeraktion) und die Berechtigungen prüfen.</li>
@@ -464,18 +499,25 @@ body.compact header:hover{max-height:34vh}
 
 
 <script>
-// Android USB-MIDI bridge + lokale Web-MIDI-Ports.
+// Android USB-MIDI bridge + lokale Web-MIDI-Ports (v6.10)
 // Zeigt ALLE Ports: zuerst die Remote-Ports (USB-MIDI am Android-Server), danach die lokalen Ports
-// dieses Browsers/Geräts (Tablet, PC, ...). Web-MIDI-kompatible Fassade für VS CONTROL DAW.
+// dieses Browsers/Geräts. Die Remote-Adresse ist einstellbar (Panel "Ports"), damit die Seite auch
+// lokal gespeichert (file://) benutzt werden kann.
 (function(){
- const api='/api',REMOTE='[Remote] ',LOCAL='[Lokal] ';
- // Original-Web-MIDI VOR dem Überschreiben sichern (nur in sicherem Kontext vorhanden: https oder localhost)
+ const api='/api',REMOTE='[Remote] ',LOCAL='[Lokal] ',LS='logicvs-remote';
+ // Original-Web-MIDI VOR dem Überschreiben sichern (nur in sicherem Kontext vorhanden: https, localhost, file:// oder per Flag)
  const nativeReq=(typeof navigator.requestMIDIAccess==='function')?navigator.requestMIDIAccess.bind(navigator):null;
  const rIn=new Map(),rOut=new Map(),lIn=new Map(),lOut=new Map(),allIn=new Map(),allOut=new Map();
- let stateKey='',pollTimer=null,access=null,localAcc=null,remoteOk=false;
+ let base='',stateKey='',pollTimer=null,retryTimer=null,fails=0,warned=false,access=null,localAcc=null,remoteOk=false;
+ const normBase=u=>{u=String(u||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='http://'+u;return u.replace(/\/+$/,'').replace(/\/api$/i,'')};
+ try{base=normBase(localStorage.getItem(LS))}catch(e){}
+ const canRemote=()=>!!base||location.protocol!=='file:';
+ const cross=()=>{if(!base)return false;try{return new URL(base).origin!==location.origin}catch(e){return true}};
+ const U=p=>base+api+p;
  const hex=a=>Array.from(a).map(x=>(Number(x)&255).toString(16).padStart(2,'0')).join(' ');
  const unhex=s=>(s.match(/[0-9a-f]{2}/gi)||[]).map(x=>parseInt(x,16));
- async function post(path,obj){const r=await fetch(api+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});return r.json()}
+ // Bei anderer Herkunft text/plain senden: vermeidet den CORS-Preflight (nur Access-Control-Allow-Origin nötig)
+ async function post(path,obj){const r=await fetch(U(path),{method:'POST',headers:{'Content-Type':cross()?'text/plain':'application/json'},body:JSON.stringify(obj)});return r.json()}
 
  // ---- Remote-Ports (Android MidiManager über HTTP) ----
  class AndroidMIDIOutput{constructor(id,name,device,port){this.id=id;this.name=name;this.manufacturer='Android USB MIDI';this.version='';this.type='output';this.state='connected';this.connection='open';this.device=device;this.port=port}
@@ -505,8 +547,8 @@ body.compact header:hover{max-height:34vh}
  function syncRemote(s){
   const wi=new Set(),wo=new Set();
   (s.devices||[]).forEach(d=>{
-   for(let p=0;p<d.outputs;p++){const id=`and-${d.id}-in-${p}`;wi.add(id);if(!rIn.has(id))rIn.set(id,new AndroidMIDIInput(id,`${REMOTE}${d.name} · MIDI In ${p+1}`,d.id,p))}
-   for(let p=0;p<d.inputs;p++){const id=`and-${d.id}-out-${p}`;wo.add(id);if(!rOut.has(id))rOut.set(id,new AndroidMIDIOutput(id,`${REMOTE}${d.name} · MIDI Out ${p+1}`,d.id,p))}
+   for(let p=0;p<d.outputs;p++){const id='and-'+d.id+'-in-'+p;wi.add(id);if(!rIn.has(id))rIn.set(id,new AndroidMIDIInput(id,REMOTE+d.name+' · MIDI In '+(p+1),d.id,p))}
+   for(let p=0;p<d.inputs;p++){const id='and-'+d.id+'-out-'+p;wo.add(id);if(!rOut.has(id))rOut.set(id,new AndroidMIDIOutput(id,REMOTE+d.name+' · MIDI Out '+(p+1),d.id,p))}
   });
   prune(rIn,wi);prune(rOut,wo);
  }
@@ -518,16 +560,48 @@ body.compact header:hover{max-height:34vh}
   prune(lIn,wi);prune(lOut,wo);
  }
 
+ function startPoll(){if(!pollTimer)pollTimer=setInterval(refresh,35)}
+ function stopPoll(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}}
+ function scheduleRetry(){
+  if(retryTimer||!canRemote())return;
+  retryTimer=setTimeout(async()=>{retryTimer=null;const ok=await probeRemote();if(ok){rebuild();fire()}else scheduleRetry()},3000);
+ }
+ async function probeRemote(){
+  if(!canRemote()){remoteOk=false;return false}
+  try{
+   const s=await (await fetch(U('/status'),{cache:'no-store'})).json();
+   stateKey=JSON.stringify(s.devices||[]);syncRemote(s);remoteOk=true;fails=0;warned=false;startPoll();return true;
+  }catch(e){
+   remoteOk=false;stopPoll();
+   if(!warned){warned=true;console.warn('Android-Bridge nicht erreichbar ('+(base||'gleiche Herkunft')+'):',e&&e.message)}
+   return false;
+  }
+ }
  async function refresh(){
   try{
-   const s=await (await fetch(api+'/status',{cache:'no-store'})).json();
+   const s=await (await fetch(U('/status'),{cache:'no-store'})).json();
+   fails=0;
    const key=JSON.stringify(s.devices||[]);
    if(key!==stateKey){stateKey=key;syncRemote(s);rebuild();fire()}
-   const r=await fetch(api+'/midi/poll',{cache:'no-store'});const q=await r.json();
-   (q.messages||[]).forEach(line=>{const k=line.indexOf('|');if(k<0)return;const [dev,port]=line.slice(0,k).split(':').map(Number);const input=rIn.get(`and-${dev}-in-${port}`);
+   const q=await (await fetch(U('/midi/poll'),{cache:'no-store'})).json();
+   (q.messages||[]).forEach(line=>{const k=line.indexOf('|');if(k<0)return;const [dev,port]=line.slice(0,k).split(':').map(Number);const input=rIn.get('and-'+dev+'-in-'+port);
     if(input&&typeof input.onmidimessage==='function'){const data=unhex(line.slice(k+1));input.onmidimessage({data:new Uint8Array(data),timeStamp:performance.now(),target:input})}});
-  }catch(e){console.warn('Android MIDI bridge',e)}
+  }catch(e){
+   if(++fails>=5){ // Server weg: Remote-Ports entfernen, alle 3 s neu versuchen
+    stopPoll();remoteOk=false;stateKey='';
+    if(rIn.size||rOut.size){rIn.clear();rOut.clear();rebuild();fire()}
+    scheduleRetry();
+   }
+  }
  }
+ async function reprobe(){syncLocal();if(!remoteOk&&canRemote())await probeRemote();rebuild();fire()}
+ async function setRemote(u){
+  base=normBase(u);try{if(base)localStorage.setItem(LS,base);else localStorage.removeItem(LS)}catch(e){}
+  stopPoll();if(retryTimer){clearTimeout(retryTimer);retryTimer=null}
+  remoteOk=false;stateKey='';warned=false;rIn.clear();rOut.clear();
+  const ok=await probeRemote();rebuild();fire();return ok;
+ }
+ window.VSBridge={get base(){return base},get remoteOk(){return remoteOk},get hasLocal(){return !!localAcc},setRemote,reprobe};
 
  Object.defineProperty(navigator,'requestMIDIAccess',{configurable:true,value:async function(options){
   const sysex=!!(options&&options.sysex);
@@ -538,13 +612,10 @@ body.compact header:hover{max-height:34vh}
    if(localAcc)localAcc.onstatechange=()=>{syncLocal();rebuild();fire()};
   }
   syncLocal();
-  // 2) Remote-Ports vom Android-Server (falls erreichbar)
-  try{const s=await (await fetch(api+'/status')).json();stateKey=JSON.stringify(s.devices||[]);syncRemote(s);remoteOk=true}
-  catch(e){remoteOk=false;console.warn('Android-Bridge nicht erreichbar:',e&&e.message)}
-  if(!localAcc&&!remoteOk)throw new Error('Weder lokales Web MIDI noch Android-Bridge verfügbar');
+  // 2) Remote-Ports vom Android-Server (falls erreichbar / Adresse bekannt)
+  if(!remoteOk)await probeRemote();
   rebuild();
   access={sysexEnabled:sysex||!!(localAcc&&localAcc.sysexEnabled),inputs:mapLike(allIn),outputs:mapLike(allOut),onstatechange:null};
-  if(remoteOk&&!pollTimer)pollTimer=setInterval(refresh,35);
   return access;
  }});
 })();
@@ -554,7 +625,7 @@ body.compact header:hover{max-height:34vh}
 
 <script>
 const $=s=>document.querySelector(s),NM=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-let BT=16;
+let BT=16,TS={n:4,d:4};
 const COLORS=['#ff5d73','#ffb84d','#4de0c1','#7c9cff','#c77dff','#5ec8ff','#9be564','#ff8fab','#f0a0a0','#a0d0ff'];
 const WAVES=['sawtooth','triangle','square','sine'];
 const mkTrk=(n,c,extra={})=>({n,c,v:.7,m:0,s:0,arm:0,mode:'play',fx:'none',vtrk:1,notes:[],...extra});
@@ -746,13 +817,13 @@ $('#delTrk').onclick=()=>{if(T.length<=1){say('Mindestens eine Spur.');return}co
 
 function fit(c){const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!=w*r||c.height!=h*r){c.width=w*r;c.height=h*r}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);return[g,w,h]}
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n);
-const pos=()=>playing?Math.max(cur(),0)%BT:stopPos;const TH=78;
+const pos=()=>playing?Math.max(cur(),0)%BT:stopPos;let TH=78;
 
 function noteRegion(tk){if(!tk.notes||!tk.notes.length)return null;let minT=Infinity,maxT=-Infinity;tk.notes.forEach(n=>{minT=Math.min(minT,n.t);maxT=Math.max(maxT,n.t+n.d)});return{t:minT,d:maxT-minT}}
 
 function drawArr(){
  const c=$('#ac');c.style.height=T.length*TH+'px';const[g,w,h]=fit(c);g.clearRect(0,0,w,h);const bw=w/BT;
- for(let b=0;b<=BT;b++){g.strokeStyle=css('--ln');g.globalAlpha=b%4?.25:1;g.beginPath();g.moveTo(b*bw,0);g.lineTo(b*bw,h);g.stroke()}g.globalAlpha=1;
+ {const u=beatUnit(),nn=TS.n,ln=css('--ln');let st=1;if(nn*u*bw<4)st=nn*Math.ceil(4/(nn*u*bw));else if(u*bw<4)st=nn;for(let k=0;k*u<=BT+1e-6;k+=st){g.strokeStyle=ln;g.globalAlpha=k%nn?.25:1;const x=k*u*bw;g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}}g.globalAlpha=1;
  T.forEach((t,i)=>{
   const y=i*TH;
   g.strokeStyle=css('--ln');g.beginPath();g.moveTo(0,y+TH);g.lineTo(w,y+TH);g.stroke();
@@ -780,7 +851,7 @@ function drawArr(){
  });
  if(cyc){g.fillStyle='rgba(124,156,255,.1)';g.fillRect(cl*bw,0,(cr-cl)*bw,h);g.fillStyle='#ffb84d';g.fillRect(cl*bw-1,0,2,h);g.fillRect(cr*bw-1,0,2,h)}
  g.fillStyle='#3ddc97';g.fillRect(pos()*bw-1,0,2,h);
- if($('#rul').dataset.bt!=BT){const nb2=BT/4,stp=Math.max(1,Math.ceil(nb2/32));$('#rul').innerHTML=[...Array(nb2)].map((_,i)=>i%stp?'':`<span style="position:absolute;left:${i*100/nb2}%;padding-left:2px">${i+1}</span>`).join('');$('#rul').style.position='relative';$('#rul').dataset.bt=BT}
+ if($('#rul').dataset.bt!=(BT+'/'+TS.n+'/'+TS.d)){const nb2=Math.round(BT/barBeats()),stp=Math.max(1,Math.ceil(nb2/32));$('#rul').innerHTML=[...Array(nb2)].map((_,i)=>i%stp?'':`<span style="position:absolute;left:${i*100/nb2}%;padding-left:2px">${i+1}</span>`).join('');$('#rul').style.position='sticky';$('#rul').dataset.bt=(BT+'/'+TS.n+'/'+TS.d)}
 }
 
 const EDGE=6;
@@ -861,14 +932,14 @@ function rview(){rw=Math.max(.5,Math.min(BT,rw));rx=Math.max(0,Math.min(BT-rw,rx
 function drawRollRuler(){
  const c=$('#rr');if(!c)return;const[g,w,h]=fit(c);g.clearRect(0,0,w,h);g.fillStyle=css('--mu');g.font='10px system-ui';g.textBaseline='middle';
  const gw=Math.max(1,w-LW),bw=gw/rw;g.strokeStyle=css('--ln');g.fillStyle=css('--mu');
- for(let b=Math.ceil(rx);b<=rx+rw;b++){const x=LW+(b-rx)*bw;const beat=Math.round(b);g.globalAlpha=beat%4===0?1:.45;g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();if(beat%4===0)g.fillText(''+(Math.floor(beat/4)+1),x+3,h/2)}
+ {const u=beatUnit(),nn=TS.n;let st=1;if(nn*u*bw<4)st=nn*Math.ceil(4/(nn*u*bw));else if(u*bw<4)st=nn;for(let k=Math.ceil(rx/u-1e-9);k*u<=rx+rw+1e-9;k++){if(k%st)continue;const x=LW+(k*u-rx)*bw;const bar=k%nn===0;g.globalAlpha=bar?1:.45;g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();if(bar)g.fillText(''+(k/nn+1),x+3,h/2)}}
  g.globalAlpha=1;g.fillStyle='#222735';g.fillRect(0,0,LW,h);g.fillStyle='#aab';g.fillText('TAKT',5,h/2);
 }
 function ctlName(){return ctlMode==='vel'?'Velocity':({1:'CC1 · Modulation',7:'CC7 · Lautstärke',10:'CC10 · Panorama',11:'CC11 · Expression',64:'CC64 · Sustain'}[ctlMode]||'Controller')}
 function drawControllerLane(){
  const c=$('#ctl'),tk=T[sel];if(!c||!tk)return;const[g,w,h]=fit(c);g.clearRect(0,0,w,h);g.fillStyle='#11151d';g.fillRect(0,0,w,h);g.font='9px system-ui';g.textBaseline='middle';
  const gw=Math.max(1,w-LW),bw=gw/rw;g.strokeStyle=css('--ln');g.globalAlpha=.6;
- for(let b=Math.ceil(rx);b<=rx+rw;b++){const x=LW+(b-rx)*bw;g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}g.globalAlpha=1;
+ {const u=beatUnit(),nn=TS.n;for(let k=Math.ceil(rx/u-1e-9);k*u<=rx+rw+1e-9;k++){const x=LW+(k*u-rx)*bw;g.globalAlpha=k%nn?.35:.75;g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}}g.globalAlpha=1;
  g.fillStyle='#222735';g.fillRect(0,0,LW,h);g.fillStyle='#aab';g.fillText(ctlMode==='vel'?'VEL':('CC'+ctlMode),5,11);
  for(let v of [0,32,64,96,127]){const y=h-5-v/127*(h-12);g.strokeStyle='#343b49';g.beginPath();g.moveTo(LW,y);g.lineTo(w,y);g.stroke();if(v===0||v===64||v===127){g.fillStyle='#778096';g.fillText(''+v,5,y)}}
  if(tk.audio)return;
@@ -900,7 +971,7 @@ function drawRoll(){
  for(let r=0;r<nr;r++){const n=lo+nr-1-r,blk=NM[n%12].includes('#'),y=r*rh;g.fillStyle=blk?'rgba(0,0,0,.25)':'rgba(255,255,255,.02)';g.fillRect(LW,y,gw,rh);
   g.fillStyle=blk?'#222735':'#cfd5e4';g.fillRect(0,y,LW-2,rh-1);g.fillStyle=blk?'#aab':'#223';g.font='9px system-ui';if(n%12==0||tk.drum)g.fillText(NM[n%12]+(Math.floor(n/12)-1),4,y+rh-2)}
  g.save();g.beginPath();g.rect(LW,0,gw,h);g.clip();
- for(let s=Math.ceil(rx*4);s<=(rx+rw)*4;s++){const x=LW+(s/4-rx)*bw;g.strokeStyle=css('--ln');g.globalAlpha=s%16?s%4?.1:.35:1;g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}g.globalAlpha=1;
+ const BS=Math.round(16*TS.n/TS.d),SS=Math.round(16/TS.d);for(let s=Math.ceil(rx*4);s<=(rx+rw)*4;s++){const x=LW+(s/4-rx)*bw;g.strokeStyle=css('--ln');g.globalAlpha=s%BS?s%SS?.1:.35:1;g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}g.globalAlpha=1;
  (tk.notes||[]).forEach(n=>{const r=nr-1-(n.n-lo);if(r<0||r>=nr)return;g.fillStyle=tk.c;g.globalAlpha=.55+n.v/300;const nx=LW+(n.t-rx)*bw,nw=Math.max(3,n.d*bw-1);g.fillRect(nx,r*rh+1,nw,rh-2);g.globalAlpha=1;if(rsSel&&rsSel.has(n)){g.strokeStyle='#fff';g.lineWidth=1.5;g.strokeRect(nx+.5,r*rh+1.5,nw-1,rh-3)}});
  if(cyc){g.fillStyle='rgba(124,156,255,.1)';g.fillRect(LW+(cl-rx)*bw,0,(cr-cl)*bw,h)}
  if(rsBand){const x1=LW+(Math.min(rsBand.t0,rsBand.t1)-rx)*bw,x2=LW+(Math.max(rsBand.t0,rsBand.t1)-rx)*bw,y1=(lo+nr-Math.max(rsBand.p0,rsBand.p1))*rh,y2=(lo+nr-Math.min(rsBand.p0,rsBand.p1))*rh;g.fillStyle='rgba(124,156,255,.15)';g.fillRect(x1,y1,x2-x1,y2-y1);g.strokeStyle='#7c9cff';g.lineWidth=1;g.strokeRect(x1+.5,y1+.5,x2-x1,y2-y1)}
@@ -920,25 +991,25 @@ var rsSel=new Set(),rsRange=null,rsBand=null,rsMode=false,rsClip=null,rsUndo=[];
  function pushUndo(t){rsUndo.push({t,notes:clone(t.notes),cc:clone(t.ccEvents)});if(rsUndo.length>60)rsUndo.shift()}
  function undo(){const u=rsUndo.pop();if(!u){say('Nichts zum Rückgängigmachen');return}if(!T.includes(u.t))return undo();u.t.notes=u.notes;u.t.ccEvents=u.cc;setSel([]);say('Rückgängig')}
  function ensureLen(end){
-  const need=Math.min(512,Math.max(1,Math.ceil(end/4-1e-6)));
-  if(need*4<=BT)return false;
+  const need=Math.min(512,Math.max(1,Math.ceil(end/barBeats()-1e-6)));
+  if(need*barBeats()<=BT+1e-6)return false;
   const full=cl===0&&cr===BT;
   if(playing)halt(false);
-  BT=need*4;if(full)cr=BT;
+  BT=need*barBeats();if(full)cr=BT;
   setBars(need);lab();rview();return true;
  }
  function makeClip(notes){
   const t=ctk();let a=Infinity,b=0;notes.forEach(n=>{a=Math.min(a,n.t);b=Math.max(b,n.t+n.d)});
   let L;
   if(rsRange){a=rsRange.a;L=rsRange.b-rsRange.a}
-  else{const sp=b-a;L=sp>2?Math.ceil(sp/4-1e-6)*4:Math.max(1,Math.ceil(sp-1e-6))}
+  else{const sp=b-a;L=sp>2?Math.ceil(sp/barBeats()-1e-6)*barBeats():Math.max(1,Math.ceil(sp-1e-6))}
   return{a,L,notes:notes.map(n=>({dt:r4(n.t-a),n:n.n,d:n.d,v:n.v})),
    cc:(t.ccEvents||[]).filter(c=>c.t>=a-1e-6&&c.t<a+L-1e-6).map(c=>({dt:r4(c.t-a),cc:c.cc,v:c.v}))};
  }
  function copySel(cut){
   const t=ctk(),ns=selNotes();if(!t||!ns.length){say('Keine Noten gewählt');return}
   rsClip=makeClip(ns);
-  say(`${ns.length} Note${ns.length>1?'n':''} ${cut?'ausgeschnitten':'kopiert'} (${rsClip.L/4} Takt${rsClip.L===4?'':'e'} Länge)`);
+  say(`${ns.length} Note${ns.length>1?'n':''} ${cut?'ausgeschnitten':'kopiert'} (${Math.round(rsClip.L/barBeats()*100)/100} Takt${Math.abs(rsClip.L-barBeats())<1e-6?'':'e'} Länge)`);
   if(cut){pushUndo(t);const s2=new Set(ns);t.notes=t.notes.filter(n=>!s2.has(n));setSel([])}
  }
  function paste(t,at,reps){
@@ -956,7 +1027,7 @@ var rsSel=new Set(),rsRange=null,rsBand=null,rsMode=false,rsClip=null,rsUndo=[];
   fresh.forEach(q=>{if(q.t+q.d>BT)q.d=BT-q.t});
   t.ccEvents=t.ccEvents.filter(e=>e.t<=BT);
   setSel(fresh,{a:at,b:Math.min(BT,at+reps*c.L)});
-  say(`${fresh.length} Note${fresh.length===1?'':'n'} eingefügt ab Takt ${Math.floor(at/4)+1}.${Math.floor(at%4)+1}`+(grown?` · Länge auf ${BT/4} Takte erweitert`:'')+(cut?` · ${cut} Noten über Projektende verworfen`:''));
+  say(`${fresh.length} Note${fresh.length===1?'':'n'} eingefügt ab Takt ${fb(at)}`+(grown?` · Länge auf ${BT/4} Takte erweitert`:'')+(cut?` · ${cut} Noten über Projektende verworfen`:''));
  }
  function dup(reps){
   const t=ctk(),ns=selNotes();if(!t||!ns.length){say('Keine Noten gewählt');return}
@@ -1095,8 +1166,8 @@ let headsSizing=false;$('#headsSizer').onpointerdown=e=>{headsSizing=true;$('#he
 $('#headsSizer').onpointermove=e=>{if(!headsSizing)return;$('#heads').style.width=Math.max(150,Math.min(innerWidth*.55,e.clientX))+'px'};
 $('#headsSizer').onpointerup=()=>headsSizing=false;$('#headsSizer').onpointercancel=()=>headsSizing=false;
 try{const w=+(localStorage.getItem('logicvs-heads-width')||268);$('#heads').style.width=w+'px'}catch(e){}
-new ResizeObserver(()=>{try{localStorage.setItem('logicvs-heads-width',parseInt(getComputedStyle($('#heads')).width))}catch(e){}}).observe($('#heads'));
-(function loop(){drawArr();drawRoll();drawControllerLane();syncRollScroll();const p=pos(),b=Math.floor(p);$('#pos').textContent=`${Math.floor(b/4)+1}.${b%4+1}.${Math.floor((p%1)*4)+1}`;requestAnimationFrame(loop)})();
+new ResizeObserver(()=>{try{localStorage.setItem('logicvs-heads-width',parseInt(getComputedStyle($('#heads')).width))}catch(e){}if(typeof syncRows==='function')syncRows()}).observe($('#heads'));
+(function loop(){drawArr();drawRoll();drawControllerLane();syncRollScroll();const p=pos(),b=Math.floor(p);$('#pos').textContent=posLabel(p);requestAnimationFrame(loop)})();
 
 function noteOn(n,v){init();ac.resume();let tk=T[sel];if(rec){const armed=T.find(t=>t.arm&&!t.audio);if(armed)tk=armed}if(!tk||tk.audio)return;live[n]={t:playing?cur()%BT:null,off:null,tk};const P=outFor(tk);if(P)P.send([0x90|tk.ch,n,v]);else live[n].off=voice(tk,n,v,ac.currentTime)}
 function noteOff(n){const l=live[n];if(!l)return;delete live[n];const tk=l.tk||T[sel];const P=outFor(tk);if(P)P.send([0x80|tk.ch,n,0]);else l.off&&l.off(ac.currentTime);if(rec&&playing&&l.t!=null&&tk&&!tk.audio){const d=Math.max(.25,Math.round(((cur()%BT)-l.t+BT)%BT*4)/4);tk.notes.push({t:Math.round(l.t*4)/4%BT,n,d,v:100})}}
@@ -1130,7 +1201,7 @@ function parseMidi(u8){
  const hl=dv.getUint32(4),fmt=dv.getUint16(8),div=dv.getUint16(12);p=8+hl;
  const vlq=end=>{let v=0,b;do{b=u8[p++];v=v*128+(b&127)}while((b&128)&&p<end);return v};
  const dec=a=>{try{return new TextDecoder('utf-8').decode(a)}catch(e){return String.fromCharCode(...a)}};
- const ev=[];let tempo=null,order=0,ti=0,eot0=0;
+ const ev=[];let tempo=null,tsig=null,order=0,ti=0,eot0=0;
  while(p+8<=u8.length){
   const id=str(4),len=dv.getUint32(p);p+=4;const end=Math.min(u8.length,p+len);
   if(id!=='MTrk'){p=end;continue}
@@ -1141,6 +1212,7 @@ function parseMidi(u8){
    if(s===0xFF){p++;const ty=u8[p++],l=vlq(end),st=p;p+=l;run=0;
     if(ty===3&&!tname)tname=dec(u8.subarray(st,st+l)).replace(/[^\x20-\xff]/g,'?').trim();
     if(ty===0x51&&l===3&&tempo==null)tempo=(u8[st]<<16)|(u8[st+1]<<8)|u8[st+2];
+    if(ty===0x58&&l>=2&&tsig==null)tsig={n:u8[st],d:Math.pow(2,u8[st+1])};
     if(ty===0x2F)break;continue}
    if(s===0xF0||s===0xF7){p++;const l=vlq(end);p+=l;run=0;continue}
    if(s&128){run=s;p++}else if(!run){p++;continue}
@@ -1171,7 +1243,7 @@ function parseMidi(u8){
   out.push({ch:i,name:(trCh[c.tr]&&trCh[c.tr].size===1)?c.name:'',prog:c.prog||0,notes,cc:c.cc.filter(q=>q.t<MAXB),cut:c.notes.length-notes.length});
  });
  const maxStart=out.reduce((m,x)=>Math.max(m,x.notes[x.notes.length-1].t),0);
- return{tracks:out,bpmFile,fmt,lenBeats:Math.max(B(eot0),maxStart+.01)};
+ return{tracks:out,bpmFile,ts:tsig,fmt,lenBeats:Math.max(B(eot0),maxStart+.01)};
 }
 function setBars(n){
  n=Math.max(1,Math.min(512,Math.round(n)));const sl=$('#len');
@@ -1190,9 +1262,9 @@ function importMidi(u8,fname){
  if(!r.tracks.length){say('MIDI „'+fname+'“ enthält keine Noten');return}
  init();
  const end=Math.max(...r.tracks.map(x=>Math.max(...x.notes.map(n=>n.t+n.d))));
- const need=Math.min(512,Math.max(1,Math.ceil(end/4-1e-6)));
+ const need=Math.min(512,Math.max(1,Math.ceil(end/barBeats()-1e-6)));
  let grown='';
- if(need*4>BT){setBars(need);$('#len').onchange({target:$('#len')});grown=` · Länge auf ${need} Takte erweitert`}
+ if(need*barBeats()>BT+1e-6){setBars(need);$('#len').onchange({target:$('#len')});grown=` · Länge auf ${need} Takte erweitert`}
  const first=T.length;let nn=0,cut=0;
  r.tracks.forEach(x=>{const t=midiTrack(x,T.length);ensureGain(t);T.push(t);nn+=x.notes.length;cut+=x.cut});
  sel=first;vol();heads();drawFx();fitRollNotes();
@@ -1205,13 +1277,13 @@ function openProject(u8,name,handle){
  if(!r.tracks.length){say('„'+name+'“ enthält keine Noten');return false}
  if(playing)halt(true);
  T.forEach(t=>{try{t.g&&t.g.disconnect()}catch(e){}});T.length=0;
- const bars=setBars(Math.ceil(r.lenBeats/4-1e-6));$('#len').onchange({target:$('#len')});
+ applyFileTS(r.ts);const bars=setBars(Math.ceil(r.lenBeats/barBeats()-1e-6));$('#len').onchange({target:$('#len')});
  if(r.bpmFile){$('#bpm').value=Math.max(40,Math.min(240,Math.round(r.bpmFile*100)/100));$('#bpm').onchange({target:$('#bpm')})}
  let nn=0;r.tracks.forEach((x,k)=>{const t=midiTrack(x,k);if(ac)ensureGain(t);T.push(t);nn+=x.notes.length});
  sel=0;rsUndo.length=0;rsSel=new Set();rsRange=null;
  vol();heads();drawFx();fitRollNotes();T.forEach(t=>sendProgram(t));
  curFile={name,handle:handle||null};savedSig=sig();updName();
- say(`„${name}“ geladen: ${r.tracks.length} Spuren (Kanal ${r.tracks.map(x=>x.ch+1).join(', ')}), ${nn} Noten, ${bars} Takte, ${bpm} BPM`);
+ say(`„${name}“ geladen: ${r.tracks.length} Spuren (Kanal ${r.tracks.map(x=>x.ch+1).join(', ')}), ${nn} Noten, ${bars} Takte (${TS.n}/${TS.d}), ${bpm} BPM`);
  return true;
 }
 $('#fi').onchange=async e=>{
@@ -1252,11 +1324,11 @@ function vmix(){const box=$('#vmix'),tr=$('#vgrp').value!='i',n=tr?16:10,L=tr?'l
 $('#vgrp').onchange=vmix;vmix();
 $('#vrd').onclick=()=>[[6,0x20,16],[6,0x30,10],[6,0x60,16],[6,0x70,10],[0,0,16],[0,0x10,16]].forEach(([m,b,n],i)=>setTimeout(()=>sx([0xF0,0x41,vdev(),0,0x0E,0x11,2,m,b,0,0,n,rck([2,m,b,0,0,n]),0xF7]),i*120));
 
-const fb=b=>Math.floor(b/4)+1+'.'+(Math.floor(b%4)+1);const lab=()=>{$('#lv').textContent=fb(cl);$('#rv').textContent=fb(cr);$('#cyc').classList.toggle('on',!!cyc)};
+const fb=b=>{const bl=barBeats(),u=beatUnit();return (Math.floor(b/bl+1e-9)+1)+'.'+(Math.floor((b%bl)/u+1e-9)+1)};const lab=()=>{$('#lv').textContent=fb(cl);$('#rv').textContent=fb(cr);$('#cyc').classList.toggle('on',!!cyc)};
 function locate(p){p=Math.max(0,Math.min(BT-.01,p));if(playing){act.forEach(s=>{try{s.stop()}catch(e){}});act=[];startT=ac.currentTime-p*60/bpm;sf=p;first=1;syncReset(p)}else stopPos=p;loc(p)}
-const step=d=>locate((playing?Math.max(cur(),0)%BT:stopPos)+d);const hold=(id,d)=>{let t;$(id).onpointerdown=()=>{step(d);clearInterval(t);t=setInterval(()=>step(d),140)};['pointerup','pointerleave','pointercancel'].forEach(e=>$(id).addEventListener(e,()=>clearInterval(t)))};
-hold('#rw',-4);hold('#ff',4);$('#home').onclick=()=>locate(0);$('#cyc').onclick=()=>{cyc^=1;lab()};$('#setL').onclick=()=>{cl=Math.min(Math.floor(pos()),cr-1);lab()};$('#setR').onclick=()=>{cr=Math.max(Math.ceil(pos()),cl+1);lab()};$('#lv').onclick=()=>locate(cl);$('#rv').onclick=()=>locate(cr);
-$('#len').onchange=e=>{halt(true);BT=+e.target.value*4;cl=0;cr=BT;rx=0;rw=Math.min(16,BT);lab()};
+const step=d=>locate((playing?Math.max(cur(),0)%BT:stopPos)+(typeof d==='function'?d():d));const hold=(id,d)=>{let t;$(id).onpointerdown=()=>{step(d);clearInterval(t);t=setInterval(()=>step(d),140)};['pointerup','pointerleave','pointercancel'].forEach(e=>$(id).addEventListener(e,()=>clearInterval(t)))};
+hold('#rw',()=>-barBeats());hold('#ff',()=>barBeats());$('#home').onclick=()=>locate(0);$('#cyc').onclick=()=>{cyc^=1;lab()};$('#setL').onclick=()=>{cl=Math.min(Math.floor(pos()),cr-1);lab()};$('#setR').onclick=()=>{cr=Math.max(Math.ceil(pos()),cl+1);lab()};$('#lv').onclick=()=>locate(cl);$('#rv').onclick=()=>locate(cr);
+$('#len').onchange=e=>{halt(true);BT=+e.target.value*barBeats();cl=0;cr=BT;rx=0;rw=Math.min(16,BT);lab()};
 let sc=0,lt=0;const rl=$('#rul');function sk(e){const t=performance.now();if(t-lt<40&&e.type!='pointerdown')return;lt=t;const r=rl.getBoundingClientRect();locate(Math.floor((e.clientX-r.left)/r.width*BT*4)/4)}
 rl.onpointerdown=e=>{sc=1;rl.setPointerCapture(e.pointerId);sk(e)};rl.onpointermove=e=>sc&&sk(e);rl.onpointerup=()=>sc=0;lab();
 
@@ -1339,7 +1411,7 @@ function drawFx(){
  $('#fxP2').oninput=()=>{t.fxWet=+$('#fxP2').value;t.fxFb=t.fxWet;applyFx(t)};
 }
 function setupDockPanels(){
- ['panelPb','panelEz','panelFx','panelVsMon'].forEach((id,idx)=>{
+ ['panelPb','panelEz','panelFx','panelVsMon','panelPorts'].forEach((id,idx)=>{
   const el=$('#'+id);if(!el)return;const title=el.querySelector('h3');
   const bar=document.createElement('div');bar.className='panelbar';
   if(title)bar.appendChild(title);
@@ -1360,7 +1432,7 @@ function setupDockPanels(){
  });
 }
 setupDockPanels();
-function togglePanel(id){['panelPb','panelEz','panelFx','panelVsMon'].forEach(p=>{const el=$('#'+p);if(p===id)el.classList.toggle('show');else el.classList.remove('show')});if(id==='panelFx')drawFx()}
+function togglePanel(id){['panelPb','panelEz','panelFx','panelVsMon','panelPorts'].forEach(p=>{const el=$('#'+p);if(p===id)el.classList.toggle('show');else el.classList.remove('show')});if(id==='panelFx')drawFx()}
 $('#btnPb').onclick=()=>togglePanel('panelPb');
 $('#btnEz').onclick=()=>togglePanel('panelEz');
 $('#btnFx').onclick=()=>togglePanel('panelFx');
@@ -1374,7 +1446,7 @@ $('#vsCapStop').onclick=()=>{if(vsCap)vsCap.stop()};
 
 function smf(){const P=480,vl=v=>{const b=[v&127];while(v>>=7)b.unshift(v&127|128);return b};const hd=(s,l)=>[...s].map(c=>c.charCodeAt(0)).concat([l>>24&255,l>>16&255,l>>8&255,l&255]);
  const ck=(pre,ev,end)=>{const d=[...pre];let l=0;ev.sort((a,b)=>a[0]-b[0]||(a[1]&240)-(b[1]&240)).forEach(([t,...m])=>{d.push(...vl(t-l),...m);l=t});d.push(...vl(Math.max(0,(end||0)-l)),255,47,0);return[...hd('MTrk',d.length),...d]};
- const mt=Math.round(6e7/bpm),out=[ck([0,255,88,4,4,2,24,8,0,255,81,3,mt>>16&255,mt>>8&255,mt&255],[],Math.round(BT*P))];T.forEach(t=>{if(t.audio)return;const ev=[[0,0xB0|t.ch,0,0],[0,0xB0|t.ch,32,0],[0,0xC0|t.ch,Math.max(0,Math.min(127,t.prog||0))]];(t.notes||[]).forEach(n=>ev.push([Math.round(n.t*P),0x90|t.ch,n.n,n.v],[Math.round((n.t+n.d)*P),0x80|t.ch,n.n,0]));(t.ccEvents||[]).forEach(q=>{const tt=Math.round(q.t*P);ev.push(q.cc===128?[tt,0xE0|t.ch,q.v&127,(q.v>>7)&127]:q.cc===129?[tt,0xD0|t.ch,Math.max(0,Math.min(127,q.v))]:[tt,0xB0|t.ch,q.cc,Math.max(0,Math.min(127,q.v))])});out.push(ck([0,255,3,t.n.length,...[...t.n].map(c=>c.charCodeAt(0))],ev))});
+ const mt=Math.round(6e7/bpm),out=[ck([0,255,88,4,TS.n,Math.round(Math.log2(TS.d)),Math.round(96/TS.d),8,0,255,81,3,mt>>16&255,mt>>8&255,mt&255],[],Math.round(BT*P))];T.forEach(t=>{if(t.audio)return;const ev=[[0,0xB0|t.ch,0,0],[0,0xB0|t.ch,32,0],[0,0xC0|t.ch,Math.max(0,Math.min(127,t.prog||0))]];(t.notes||[]).forEach(n=>ev.push([Math.round(n.t*P),0x90|t.ch,n.n,n.v],[Math.round((n.t+n.d)*P),0x80|t.ch,n.n,0]));(t.ccEvents||[]).forEach(q=>{const tt=Math.round(q.t*P);ev.push(q.cc===128?[tt,0xE0|t.ch,q.v&127,(q.v>>7)&127]:q.cc===129?[tt,0xD0|t.ch,Math.max(0,Math.min(127,q.v))]:[tt,0xB0|t.ch,q.cc,Math.max(0,Math.min(127,q.v))])});out.push(ck([0,255,3,t.n.length,...[...t.n].map(c=>c.charCodeAt(0))],ev))});
  return new Uint8Array([...hd('MThd',6),0,1,0,out.length,P>>8,P&255,...out.flat()])}
 $('#ref').onclick=()=>mid?fill():setup();heads();setup();
 
@@ -1458,7 +1530,7 @@ $('#gmtest').onclick=()=>{
 var curFile={name:'(neues Projekt)',handle:null},savedSig='';
 function sig(){
  let h=0x811c9dc5;const mx=v=>{h^=(v|0);h=Math.imul(h,16777619)};
- mx(Math.round(bpm*100));mx(BT);mx(T.length);
+ mx(Math.round(bpm*100));mx(BT);mx(TS.n);mx(TS.d);mx(T.length);
  T.forEach(t=>{
   if(t.audio){mx(7);return}
   mx(t.ch);mx(t.prog|0);mx(t.drum?1:0);for(const c of String(t.n||''))mx(c.charCodeAt(0));
@@ -1637,6 +1709,89 @@ function sfVoice(tk,n,vel,when,dur,ov){
 }
 $('#ref').addEventListener('click',()=>{if(SF.failed){SF.failed=false;SF.initP=null;sfWatch(true)}});
 setInterval(()=>sfWatch(false),1500);
+
+// ===== v6.10 =====
+// (1) Spurköpfe und Arrangement: gleiche Zeilenhöhe + gemeinsames vertikales Scrollen
+function syncRows(){
+ const els=[...document.querySelectorAll('#th>.th')];
+ if(!els.length)return;
+ els.forEach(e=>{e.style.height=''});
+ let h=78;els.forEach(e=>{h=Math.max(h,e.offsetHeight)});
+ TH=h;els.forEach(e=>{e.style.height=h+'px'});
+ // Lineal des Arrangements so hoch wie Kopfzeile + Werkzeugleiste der Spurliste, damit die Zeilen auf gleicher Höhe beginnen
+ const hr=document.querySelector('#heads .ruler'),tl=document.querySelector('#heads .tools');
+ const top=(hr?hr.offsetHeight:0)+(tl?tl.offsetHeight:0);
+ if(top>0)$('#rul').style.height=top+'px';
+}
+(function(){
+ const _heads=heads;
+ heads=function(){_heads();syncRows()};
+ const a=$('#arr'),h=$('#th');
+ const link=(from,to)=>from.addEventListener('scroll',()=>{if(to.scrollTop!==from.scrollTop)to.scrollTop=from.scrollTop},{passive:true});
+ link(a,h);link(h,a);
+ syncRows();
+})();
+
+// (2) MIDI-Ports als auswählbarer Text + Remote-Adresse
+function portsText(){
+ const B=window.VSBridge||{};
+ const head='Remote-Server: '+(B.remoteOk?'verbunden'+(B.base?' ('+B.base+')':' (gleiche Herkunft)'):'nicht verbunden'+(B.base?' ('+B.base+')':''))+'\nLokales Web MIDI: '+(B.hasLocal?'verfügbar':'nicht verfügbar');
+ if(!mid)return head+'\n\nWeb MIDI noch nicht initialisiert.';
+ const ins=[...mid.inputs.values()],outs=[...mid.outputs.values()];
+ const sIn=$('#inSel').value,sOut=$('#outSel').value,sVs=$('#vsSel').value;
+ const mk=(list,sel,vs)=>list.length?list.map(p=>((p.id===sel?'►':(vs&&p.id===vs?'◆':' '))+' '+p.name+'   [id: '+p.id+']')).join('\n'):'  (keine)';
+ return head+'\n\nMIDI IN ('+ins.length+')\n'+mk(ins,sIn)+'\n\nMIDI OUT ('+outs.length+')\n'+mk(outs,sOut,sVs)+'\n\n► gewählt   ◆ Roland VS';
+}
+function updPorts(){const t=$('#portsTxt');if(t)t.value=portsText()}
+(function(){
+ const _fill=fill;
+ fill=function(){_fill();updPorts()};
+ ['#inSel','#outSel','#vsSel'].forEach(s=>$(s).addEventListener('change',updPorts));
+ $('#btnPorts').onclick=()=>{togglePanel('panelPorts');updPorts()};
+ $('#portsCopy').onclick=async()=>{
+  const t=$('#portsTxt');updPorts();t.focus();t.select();let ok=false;
+  try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(x){}}
+  say(ok?'MIDI-Ports in die Zwischenablage kopiert':'Kopieren nicht möglich – Text ist markiert, bitte Strg+C drücken');
+ };
+ $('#ref').addEventListener('click',()=>{if(window.VSBridge)VSBridge.reprobe()});
+ const ru=$('#remoteUrl'),st=$('#remoteSt');
+ ru.value=(window.VSBridge&&VSBridge.base)||'';
+ if(location.protocol==='file:'&&!ru.value)st.textContent='Seite lokal geöffnet: Adresse des Android-Servers eintragen, z. B. http://192.168.1.50:8080';
+ const go=async()=>{
+  const B=window.VSBridge;if(!B){st.textContent='Bridge nicht geladen';return}
+  st.textContent='verbinde …';
+  const ok=await B.setRemote(ru.value);ru.value=B.base||'';
+  st.textContent=ok?'verbunden ✓ – die Remote-Ports stehen jetzt oben in der Liste':(B.base?'nicht erreichbar – Adresse/Port, WLAN, App-Server und CORS prüfen (Konsole mit F12)':'Remote getrennt');
+  updPorts();
+ };
+ $('#remoteSet').onclick=go;
+ ru.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+ updPorts();
+})();
+
+// ===== v6.11: Taktarten (Zähler 1–16, Nenner 2/4/8/16) =====
+function barBeats(){return 4*TS.n/TS.d}   // Länge eines Takts in Viertelnoten
+function beatUnit(){return 4/TS.d}        // Länge eines Schlags (Nenner) in Viertelnoten
+function validTS(n,d){return Number.isInteger(n)&&n>=1&&n<=16&&[2,4,8,16].includes(d)}
+function syncTsUi(){const a=$('#tsn'),b=$('#tsd');if(a)a.value=TS.n;if(b)b.value=TS.d}
+function applyFileTS(ts){TS=(ts&&validTS(ts.n,ts.d))?{n:ts.n,d:ts.d}:{n:4,d:4};syncTsUi()}
+function posLabel(p){
+ const bl=barBeats(),u=beatUnit(),r=((p%bl)+bl)%bl;
+ return (Math.floor(p/bl+1e-9)+1)+'.'+(Math.floor(r/u+1e-9)+1)+'.'+(Math.floor((r%u)/(u/4)+1e-9)+1);
+}
+function changeTS(n,d){
+ if(!validTS(n,d)||(n===TS.n&&d===TS.d)){syncTsUi();return}
+ const oldBT=BT;
+ TS={n:n,d:d};
+ const bars=Math.min(512,Math.max(1,Math.ceil(oldBT/barBeats()-1e-6)));
+ setBars(bars);
+ $('#len').onchange({target:$('#len')});   // stoppt, setzt Länge und Locatoren neu
+ syncTsUi();
+ say('Taktart '+n+'/'+d+': '+bars+' Takte ('+(Math.round(BT*100)/100)+' Viertel). Noten bleiben an ihrer Position, nur die Taktstriche wandern.');
+}
+$('#tsn').onchange=()=>changeTS(+$('#tsn').value,TS.d);
+$('#tsd').onchange=()=>changeTS(TS.n,+$('#tsd').value);
+syncTsUi();
 
 async function loadStandard(){
  // 1) standard.mid neben der Seite (nur über Webserver lesbar) ersetzt das eingebaute Projekt
